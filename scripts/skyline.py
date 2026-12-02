@@ -12,6 +12,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 import urllib.request
 
@@ -42,13 +43,33 @@ def github_takvimi(kullanici, token):
     return [[(g["date"], g["contributionCount"]) for g in h["contributionDays"]] for h in haftalar]
 
 
+GUN_DESENI = re.compile(r"\d{4}-\d{2}-\d{2}$")
+
+
+def katki_dosyasi_mi(veri):
+    """Yalnızca {"YYYY-AA-GG": sayı} biçimindeki sözlükleri kabul eder."""
+    if not isinstance(veri, dict) or not veri:
+        return False
+    return all(
+        isinstance(a, str) and GUN_DESENI.match(a) and isinstance(d, int) and not isinstance(d, bool)
+        for a, d in veri.items()
+    )
+
+
 def ek_veriler(klasor="data"):
-    """data/*.json içindeki günlük sayıları tek sözlükte toplar."""
+    """data/*.json içindeki günlük sayıları tek sözlükte toplar.
+
+    Klasördeki katkı takvimi biçiminde olmayan JSON'lar (ör. ikonlar.json)
+    sessizce atlanır.
+    """
     toplam = {}
     for yol in sorted(glob.glob(os.path.join(klasor, "*.json"))):
         with open(yol, encoding="utf-8") as f:
-            for tarih, sayi in json.load(f).items():
-                toplam[tarih] = toplam.get(tarih, 0) + int(sayi)
+            veri = json.load(f)
+        if not katki_dosyasi_mi(veri):
+            continue
+        for tarih, sayi in veri.items():
+            toplam[tarih] = toplam.get(tarih, 0) + sayi
     return toplam
 
 
