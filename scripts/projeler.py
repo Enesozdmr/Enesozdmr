@@ -19,7 +19,7 @@ IKON = json.loads((KOK / "data/ikonlar.json").read_text())["ikonlar"]
 PROJELER = [
     ("Fasppegent", "Ajan · Mobil", "#d2a8ff",
      "iPhone'dan yönettiğim kişisel asistan: ajanların düşünme adımları ve araç "
-     "çağrıları canlı akar, riskli adımda onay ister, push bildirim gönderir.",
+     "çağrıları canlı akar, riskli adımda onay ister; MCP ile Claude Duet'ten de yönetilir.",
      [("Rust", "rust"), ("PostgreSQL", "postgresql"), ("Expo", "expo")]),
     ("Yerel yapay zekâ platformu", "Yapay zekâ", "#79c0ff",
      "Kendi sunucumda yerel LLM'ler, RAG araması ve araç çağıran ajanlar; "
